@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - O Nosso Novo Sonho</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+        
+        /* Custom Scrollbar - Tema Dourado */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0d071a; }
+        ::-webkit-scrollbar-thumb { background: #facc15; border-radius: 4px; }
+        
+        .tab-active {
+            background: linear-gradient(to right, #facc15, #fbbf24);
+            color: #1a0524;
+            border-color: #facc15;
+            font-weight: 600;
+            box-shadow: 0 0 15px rgba(250, 204, 21, 0.3);
+        }
+        .tab-inactive {
+            color: #fef08a; 
+            opacity: 0.6;
+            border-color: transparent;
+        }
+        .tab-inactive:hover {
+            opacity: 1;
+            color: #fde047;
+            background-color: rgba(250, 204, 21, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-[#0d071a] text-gray-100 min-h-screen flex selection:bg-[#facc15] selection:text-[#1a0524]">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-[#1a0524] border-r border-[#facc15]/20 flex flex-col fixed h-full z-20 transition-transform sm:translate-x-0 -translate-x-full shadow-[4px_0_20px_rgba(250,204,21,0.05)]" id="sidebar">
+        <div class="p-6 border-b border-[#facc15]/20 flex items-center justify-between relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-[#facc15] to-transparent opacity-10 pointer-events-none"></div>
+            
+            <h1 class="text-xl font-serif font-bold text-[#fde047] drop-shadow-[0_0_8px_rgba(250,204,21,0.5)] z-10 flex items-center gap-2">
+                <span>☀️</span> Admin Mágico
+            </h1>
+            <button class="sm:hidden text-[#fde047] opacity-60 hover:opacity-100 z-10" onclick="toggleSidebar()">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        
+        <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+            <button onclick="switchTab('geral')" id="btn-geral" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all tab-active text-left">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path></svg>
+                Configurações Gerais
+            </button>
+            <button onclick="switchTab('textos')" id="btn-textos" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all tab-inactive border border-transparent text-left">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                Textos e Carta
+            </button>
+            <button onclick="switchTab('fotos')" id="btn-fotos" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all tab-inactive border border-transparent text-left">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                Carrossel de Fotos
+            </button>
+            <button onclick="switchTab('mural')" id="btn-mural" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all tab-inactive border border-transparent text-left">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path></svg>
+                Mural Mágico
+            </button>
+            <button onclick="switchTab('api')" id="btn-api" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all tab-inactive border border-transparent text-left">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+                Chaves de API
+            </button>
+        <button onclick="switchTab('diario')" id="btn-diario" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all tab-inactive border border-transparent text-left">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                O Nosso Diário
+            </button>
+        
+        </nav>
+
+        <div class="p-4 border-t border-[#facc15]/20">
+            <button onclick="saveAllChanges()" class="w-full bg-gradient-to-r from-[#facc15] to-[#f59e0b] hover:scale-105 active:scale-95 text-[#1a0524] font-bold py-3 px-4 rounded-xl shadow-[0_0_15px_rgba(250,204,21,0.4)] transition-all flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                Salvar Magia
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 ml-0 sm:ml-64 transition-all p-6 sm:p-10 relative">
+        
+        <!-- Background element -->
+        <div class="fixed top-1/2 right-0 transform translate-x-1/3 -translate-y-1/2 w-[600px] h-[600px] bg-[#facc15] opacity-5 blur-[120px] rounded-full pointer-events-none z-0"></div>
+
+        <!-- Mobile Header -->
+        <div class="sm:hidden flex items-center justify-between mb-8 pb-4 border-b border-[#facc15]/20 relative z-10">
+            <h2 class="text-lg font-serif font-bold text-[#fde047] drop-shadow-md">Admin Mágico</h2>
+            
+            <div class="flex items-center gap-3">
+                <button onclick="saveAllChanges()" class="bg-gradient-to-r from-[#facc15] to-[#f59e0b] text-[#1a0524] px-4 py-2 rounded-lg text-sm font-bold shadow-[0_0_10px_rgba(250,204,21,0.3)] active:scale-95 transition-transform flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                    Salvar
+                </button>
+                
+                <button onclick="toggleSidebar()" class="text-[#fde047] opacity-80 hover:opacity-100 p-1">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Alerta de Sucesso -->
+        <div id="alert-success" class="hidden mb-6 bg-[#facc15]/20 border border-[#facc15]/50 text-[#fef08a] px-4 py-3 rounded-xl flex items-center gap-3 relative z-10 backdrop-blur-sm shadow-[0_0_15px_rgba(250,204,21,0.2)]">
+            <svg class="w-5 h-5 text-[#facc15]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            <span>A magia foi guardada com sucesso! As mudanças já refletirão na página principal.</span>
+        </div>
+
+        <!-- Modal de Sincronização Google Drive (Interno) com Barra de Progresso -->
+        <div id="modal-sync" class="fixed inset-0 bg-[#0d071a]/90 backdrop-blur-md z-50 hidden flex items-center justify-center transition-all">
+            <div class="bg-[#1a0524] border border-[#facc15]/40 rounded-2xl p-8 flex flex-col items-center shadow-[0_0_40px_rgba(250,204,21,0.3)] max-w-sm w-full text-center">
+                <!-- Ícone de loading (Sol animado) -->
+                <svg class="w-12 h-12 text-[#facc15] animate-spin mb-4" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <h3 class="text-xl font-serif text-[#fde047] mb-2" id="modal-sync-text">Sincronizando...</h3>
+                <p class="text-[#fef08a]/60 text-sm mb-6">Processando credenciais e upload internamente.</p>
+                
+                <!-- Barra de Progresso -->
+                <div class="w-full bg-[#0d071a] rounded-full h-2.5 mb-1 border border-[#facc15]/20 overflow-hidden">
+                    <div id="sync-progress-bar" class="bg-gradient-to-r from-[#facc15] to-[#f59e0b] h-2.5 rounded-full transition-all duration-200" style="width: 0%"></div>
+                </div>
+                <p class="text-xs text-[#fde047] text-right w-full font-mono mt-1" id="sync-progress-text">0%</p>
+            </div>
+        </div>
+
+        <div id="modal-confirm" class="fixed inset-0 bg-[#0d071a]/80 backdrop-blur-sm z-50 hidden flex items-center justify-center transition-all animate-fade-in">
+            <div class="bg-[#1a0524] border border-[#facc15]/40 rounded-2xl p-8 flex flex-col items-center shadow-[0_0_40px_rgba(250,204,21,0.3)] max-w-sm w-full text-center m-4">
+                
+                <svg class="w-12 h-12 text-red-400/80 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+
+                <h3 class="text-2xl font-serif text-[#fde047] mb-2">Tens a certeza?</h3>
+                <p class="text-[#fef08a]/80 text-sm mb-8 font-light" id="confirm-modal-text">Desejas remover esta foto?</p>
+                
+                <div class="flex gap-4 w-full justify-center">
+                    <button onclick="fecharConfirmacao()" class="flex-1 px-4 py-3 bg-transparent border border-[#facc15]/30 text-[#fef08a] rounded-xl hover:bg-[#facc15]/10 transition-colors font-medium text-sm">
+                        Cancelar
+                    </button>
+                    <button onclick="executarConfirmacao()" class="flex-1 px-4 py-3 bg-red-500/20 border border-red-500/50 text-red-400 rounded-xl hover:bg-red-500/30 transition-colors shadow-lg font-medium text-sm">
+                        Remover
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-aviso" class="fixed inset-0 bg-[#0d071a]/80 backdrop-blur-sm z-50 hidden flex items-center justify-center transition-all animate-fade-in">
+            <div class="bg-[#1a0524] border border-[#facc15]/40 rounded-2xl p-8 flex flex-col items-center shadow-[0_0_40px_rgba(250,204,21,0.3)] max-w-sm w-full text-center m-4">
+                
+                <svg class="w-12 h-12 text-[#facc15] mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+
+                <h3 class="text-2xl font-serif text-[#fde047] mb-2">Aviso Mágico</h3>
+                <p class="text-[#fef08a]/80 text-sm mb-8 font-light" id="aviso-modal-text">A mensagem vai aparecer aqui...</p>
+                
+                <button onclick="fecharAviso()" class="w-full px-4 py-3 bg-[#facc15]/20 border border-[#facc15]/50 text-[#fde047] rounded-xl hover:bg-[#facc15]/30 transition-colors shadow-lg font-medium text-sm">
+                    Entendido
+                </button>
+            </div>
+        </div>
+        
+        <!-- =========================================
+             TAB: GERAL
+             ========================================= -->
+        <div id="tab-geral" class="tab-content block animate-fade-in relative z-10">
+            <h2 class="text-3xl font-serif text-[#fde047] mb-8 drop-shadow-md">Configurações Gerais</h2>
+            
+            <div class="bg-[#1a0524]/80 backdrop-blur-md rounded-2xl p-6 border border-[#facc15]/30 space-y-6 shadow-xl">
+                <div>
+                    <label class="block text-sm font-medium text-[#fef08a] mb-2">Data de Início da Aventura (Namoro)</label>
+                    <input type="date" id="input-data" class="w-full bg-[#0d071a] border border-[#facc15]/40 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#facc15] transition-colors shadow-inner">
+                    <p class="text-xs text-white/50 mt-2 italic">Usado para calcular os anos, meses, dias e o relógio.</p>
+                </div>
+
+                <div class="border-t border-[#facc15]/20 pt-6">
+                    <label class="block text-sm font-medium text-[#fef08a] mb-4">Foto de Perfil (Ecrã de Login)</label>
+                    <div class="flex items-center gap-6">
+                        <div class="relative w-24 h-24 rounded-full overflow-hidden border-[3px] border-[#fde047] shadow-[0_0_20px_rgba(250,204,21,0.3)] bg-black flex-shrink-0">
+                            <img id="img-preview-perfil" src="image_e3668c.jpg" class="w-full h-full object-cover" alt="Perfil Atual">
+                        </div>
+                        
+                        <div class="flex-1">
+                            <input type="file" id="file-upload-perfil" accept="image/*" class="hidden" onchange="handleFileUpload(event, 'perfil')">
+                            <label for="file-upload-perfil" class="cursor-pointer bg-[#facc15]/10 hover:bg-[#facc15]/20 text-[#fde047] px-4 py-3 rounded-xl border border-[#facc15]/40 transition-colors inline-flex items-center gap-2 text-sm font-medium mb-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                Trocar Foto
+                            </label>
+                            <p id="file-name-perfil" class="text-sm text-white/50 italic truncate max-w-[200px]">Nenhuma foto nova escolhida</p>
+                            <p class="text-xs text-[#fde047]/60 mt-2">Dica: Escolhe uma foto bem gira! O recorte redondo faz-se automaticamente.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================
+             TAB: TEXTOS
+             ========================================= -->
+        <div id="tab-textos" class="tab-content hidden animate-fade-in relative z-10">
+            <h2 class="text-3xl font-serif text-[#fde047] mb-8 drop-shadow-md">Textos e Carta de Amor</h2>
+            
+            <div class="bg-[#1a0524]/80 backdrop-blur-md rounded-2xl p-6 border border-[#facc15]/30 space-y-6 shadow-xl">
+                <div>
+                    <label class="block text-sm font-medium text-[#fef08a] mb-2">Carta de Amor - Parágrafo 1</label>
+                    <textarea id="input-carta-1" rows="4" class="w-full bg-[#0d071a] border border-[#facc15]/40 rounded-xl px-4 py-3 text-white font-serif italic focus:outline-none focus:border-[#facc15] transition-colors resize-none shadow-inner"></textarea>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-[#fef08a] mb-2">Carta de Amor - Parágrafo 2</label>
+                    <textarea id="input-carta-2" rows="4" class="w-full bg-[#0d071a] border border-[#facc15]/40 rounded-xl px-4 py-3 text-white font-serif italic focus:outline-none focus:border-[#facc15] transition-colors resize-none shadow-inner"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================
+             TAB: FOTOS (CARROSSEL)
+             ========================================= -->
+        <div id="tab-fotos" class="tab-content hidden animate-fade-in relative z-10">
+            <h2 class="text-3xl font-serif text-[#fde047] mb-8 drop-shadow-md">As Nossas Aventuras (Carrossel)</h2>
+            
+            <div class="bg-[#1a0524]/80 backdrop-blur-md rounded-2xl p-6 border border-[#facc15]/30 mb-8 shadow-xl">
+                <h3 class="text-lg font-medium text-[#fef08a] mb-4">Adicionar Nova Recordação</h3>
+                
+                <!-- Apenas Upload via Arquivo (Fotos e Vídeos) -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-white/70 mb-2">Upload de Mídia (Arquivo Local)</label>
+                    <div class="flex items-center gap-4">
+                        <input type="file" id="file-upload" accept="image/*,video/*" class="hidden" onchange="handleFileUpload(event, 'carrossel')">
+                        <label for="file-upload" class="cursor-pointer bg-[#facc15]/10 hover:bg-[#facc15]/40 text-[#fde047] px-4 py-3 rounded-xl border border-[#facc15]/50 transition-colors flex items-center gap-2 text-sm font-medium">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                            Escolher Arquivo
+                        </label>
+                        <span id="file-name" class="text-sm text-white/50 italic truncate max-w-[200px]">Nenhum arquivo escolhido</span>
+                    </div>
+
+                    <!-- Área de Preview -->
+                    <div id="preview-container-carrossel" class="hidden mt-4 relative w-40 h-40 rounded-xl overflow-hidden border-2 border-[#facc15]/50 shadow-[0_0_15px_rgba(250,204,21,0.2)]">
+                        <!-- O conteúdo do preview será injetado aqui -->
+                    </div>
+                </div>
+
+                <div class="space-y-4 mt-6 border-t border-[#facc15]/20 pt-4">
+                    <input type="text" id="nova-foto-legenda" placeholder="Legenda da Foto (ex: 'O nosso primeiro sonho')" class="w-full bg-[#0d071a] border border-[#facc15]/40 rounded-xl px-4 py-3 text-[#fef08a] font-serif italic focus:outline-none focus:border-[#facc15] transition-colors shadow-inner">
+                    
+                    <button onclick="adicionarFotoCarrossel()" class="bg-[#facc15]/20 hover:bg-[#facc15]/40 text-[#fde047] px-6 py-3 rounded-xl transition-colors font-medium border border-[#facc15]/50 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        Adicionar ao Carrossel
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-[#1a0524]/80 backdrop-blur-md rounded-2xl p-6 border border-[#facc15]/30 shadow-xl">
+                <h3 class="text-lg font-medium text-[#fef08a] mb-4 flex justify-between items-center">
+                    Fotos Atuais 
+                    <span class="text-xs bg-[#facc15]/20 border border-[#facc15]/30 px-3 py-1 rounded-full text-[#fde047]" id="contador-fotos">0 fotos</span>
+                </h3>
+                
+                <div id="lista-fotos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Fotos renderizadas aqui -->
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================
+             TAB: MURAL MÁGICO
+             ========================================= -->
+        <div id="tab-mural" class="tab-content hidden animate-fade-in relative z-10">
+            <h2 class="text-3xl font-serif text-[#fde047] mb-8 drop-shadow-md">O Nosso Mural Mágico</h2>
+            
+            <div class="bg-[#1a0524]/80 backdrop-blur-md rounded-2xl p-6 border border-[#facc15]/30 mb-8 shadow-xl">
+                <h3 class="text-lg font-medium text-[#fef08a] mb-4">Adicionar Foto ao Mural</h3>
+                
+                <!-- Apenas Upload via Arquivo (Fotos e Vídeos) -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-white/70 mb-2">Upload de Mídia (Arquivo Local)</label>
+                    <div class="flex items-center gap-4">
+                        <input type="file" id="file-upload-mural" accept="image/*,video/*" class="hidden" onchange="handleFileUpload(event, 'mural')">
+                        <label for="file-upload-mural" class="cursor-pointer bg-[#facc15]/10 hover:bg-[#facc15]/20 text-[#fde047] px-4 py-3 rounded-xl border border-[#facc15]/40 transition-colors flex items-center gap-2 text-sm font-medium">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                            Escolher Arquivo
+                        </label>
+                        <span id="file-name-mural" class="text-sm text-white/50 italic truncate max-w-[200px]">Nenhum arquivo escolhido</span>
+                    </div>
+
+                    <!-- Área de Preview -->
+                    <div id="preview-container-mural" class="hidden mt-4 relative w-40 h-40 rounded-xl overflow-hidden border-2 border-[#facc15]/50 shadow-[0_0_15px_rgba(250,204,21,0.2)]">
+                        <!-- O conteúdo do preview será injetado aqui -->
+                    </div>
+                </div>
+
+                <div class="space-y-4 mt-6 border-t border-[#facc15]/20 pt-4">
+                    <input type="text" id="nova-foto-mural-legenda" placeholder="Legenda Mágica (opcional)" class="w-full bg-[#0d071a] border border-[#facc15]/40 rounded-xl px-4 py-3 text-[#fef08a] font-serif italic focus:outline-none focus:border-[#facc15] transition-colors shadow-inner">
+                    
+                    <button onclick="adicionarFotoMural()" class="bg-[#facc15]/20 hover:bg-[#facc15]/40 text-[#fde047] px-6 py-3 rounded-xl transition-colors font-medium border border-[#facc15]/50 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        Espalhar luz no Mural
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-[#1a0524]/80 backdrop-blur-md rounded-2xl p-6 border border-[#facc15]/30 shadow-xl">
+                <h3 class="text-lg font-medium text-[#fef08a] mb-4 flex justify-between items-center">
+                    Mural Atual
+                    <span class="text-xs bg-[#facc15]/20 border border-[#facc15]/30 px-3 py-1 rounded-full text-[#fde047]" id="contador-mural">0 fotos</span>
+                </h3>
+                
+                <div id="lista-mural" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <!-- Fotos do mural renderizadas aqui -->
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-diario" class="tab-content hidden animate-fade-in relative z-10">
+            <h2 class="text-3xl font-serif text-[#fde047] mb-8 drop-shadow-md">O Nosso Diário</h2>
+            
+            <div class="bg-[#1a0524]/80 backdrop-blur-md rounded-2xl p-6 border border-[#facc15]/30 mb-8 shadow-xl">
+                <h3 class="text-lg font-medium text-[#fef08a] mb-4">Escrever Novo Capítulo</h3>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-[#fef08a] mb-2">Título da Memória</label>
+                        <input type="text" id="novo-diario-titulo" placeholder="Ex: O Melhor Dia de Sempre" class="w-full bg-[#0d071a] border border-[#facc15]/40 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#facc15] transition-colors shadow-inner">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#fef08a] mb-2">Data</label>
+                        <input type="text" id="novo-diario-data" placeholder="Ex: 14 de Fevereiro, 2026" class="w-full bg-[#0d071a] border border-[#facc15]/40 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#facc15] transition-colors shadow-inner">
+                        <p class="text-xs text-white/50 mt-1 italic">Deixa em branco se quiseres usar a data de hoje automaticamente.</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-[#fef08a] mb-2">O que sentiste neste dia mágico?</label>
+                        <textarea id="novo-diario-texto" rows="4" placeholder="Escreve aqui os detalhes desse momento..." class="w-full bg-[#0d071a] border border-[#facc15]/40 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#facc15] transition-colors resize-y shadow-inner"></textarea>
+                    </div>
+                    
+                    <div class="flex items-center gap-4">
+                        <button id="btn-salvar-diario" onclick="adicionarDiario()" class="bg-[#facc15]/20 hover:bg-[#facc15]/40 text-[#fde047] px-6 py-3 rounded-xl transition-colors font-medium border border-[#facc15]/50 flex items-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                            Guardar Capítulo
+                        </button>
+                        <button id="btn-cancelar-edicao" onclick="cancelarEdicaoDiario()" class="hidden bg-transparent border border-red-500/50 text-red-400 hover:bg-red-500/10 px-6 py-3 rounded-xl transition-colors font-medium flex items-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                            Cancelar Edição
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-[#1a0524]/80 backdrop-blur-md rounded-2xl p-6 border border-[#facc15]/30 shadow-xl">
+                <h3 class="text-lg font-medium text-[#fef08a] mb-4 flex justify-between items-center">
+                    Capítulos Atuais
+                    <span class="text-xs bg-[#facc15]/20 border border-[#facc15]/30 px-3 py-1 rounded-full text-[#fde047]" id="contador-diario">0 capítulos</span>
+                </h3>
+                
+                <div id="lista-diario" class="space-y-4">
+                    </div>
+            </div>
+        </div>
+        
+        <!-- =========================================
+             TAB: API KEYS
+             ========================================= -->
+        <div id="tab-api" class="tab-content hidden animate-fade-in relative z-10">
+            <h2 class="text-3xl font-serif text-[#fde047] mb-8 drop-shadow-md">Chaves de Integração (API)</h2>
+            
+            <div class="bg-[#1a0524]/80 backdrop-blur-md rounded-2xl p-6 border border-[#facc15]/30 space-y-6 shadow-xl">
+                
+                <!-- Aviso Mágico -->
+                <div class="bg-[#facc15]/10 border border-[#facc15]/30 p-4 rounded-xl mb-6">
+                    <p class="text-sm text-[#fef08a]/80 font-light">
+                        Configure aqui as suas chaves de API para integrações avançadas.
+                    </p>
+                </div>
+
+                <!-- API do Spotify -->
+                <div class="pt-4">
+    <h3 class="text-lg font-medium text-[#1DB954] mb-4 flex items-center gap-2 drop-shadow-md">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.84.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.6.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.54-1.02.72-1.56.42z"/></svg>
+        As Nossas Músicas (Links do Spotify)
+    </h3>
+    <p class="text-sm text-white/50 mb-4 italic">Copia o link normal da música no Spotify (Partilhar > Copiar Link) e cola aqui.</p>
+    
+    <div class="space-y-6">
+        <div class="bg-[#facc15]/5 p-4 rounded-xl border border-[#facc15]/20">
+            <label class="block text-sm font-medium text-[#fef08a] mb-2">A Nossa Música (Principal)</label>
+            <input type="text" id="input-musica-principal" placeholder="Ex: https://open.spotify.com/track/..." class="w-full bg-[#0d071a] border border-[#facc15]/40 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#1DB954] transition-colors shadow-inner">
+        </div>
+
+        <div class="bg-white/5 p-4 rounded-xl border border-white/10">
+            <div class="flex justify-between items-center mb-4">
+                <label class="block text-sm font-medium text-[#fef08a]">Nossas Trilhas Sonoras</label>
+                <button type="button" onclick="adicionarCampoTrilha()" class="text-xs bg-[#1DB954]/20 text-[#1DB954] border border-[#1DB954]/50 px-3 py-1.5 rounded-lg hover:bg-[#1DB954]/30 transition-colors flex items-center gap-1 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    Nova Trilha
+                </button>
+            </div>
+            <div id="container-trilhas" class="space-y-3">
+                </div>
+        </div>
+    </div>
+</div>
+
+                <!-- API do Google Drive -->
+                <div class="pt-4 border-t border-[#facc15]/20">
+                    <h3 class="text-lg font-medium text-[#0F9D58] mb-4 flex items-center gap-2 drop-shadow-md">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M7.71 3.5L1.15 15l3.43 6 6.55-11.5M9.73 15L16.29 3.5h-6.86L2.87 15M11.34 15h11.51l-3.43-6H7.91l3.43 6z"/></svg>
+                        Google Drive API (Service Account)
+                    </h3>
+                    <p class="text-sm text-white/50 mb-4 italic">Credenciais para sincronizar as fotos de forma invisível.</p>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-[#fef08a] mb-2">Project ID</label>
+                            <input type="text" id="input-api-gdrive-project-id" class="w-full bg-[#0d071a] border border-[#facc15]/40 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#0F9D58] transition-colors shadow-inner">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-[#fef08a] mb-2">Client Email</label>
+                            <input type="text" id="input-api-gdrive-client-email" class="w-full bg-[#0d071a] border border-[#facc15]/40 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#0F9D58] transition-colors shadow-inner">
+                        </div>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-[#fef08a] mb-2">Client ID</label>
+                                <input type="text" id="input-api-gdrive-client-id" class="w-full bg-[#0d071a] border border-[#facc15]/40 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#0F9D58] transition-colors shadow-inner">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-[#fef08a] mb-2">Private Key ID</label>
+                                <input type="text" id="input-api-gdrive-private-key-id" class="w-full bg-[#0d071a] border border-[#facc15]/40 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#0F9D58] transition-colors shadow-inner">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-[#fef08a] mb-2">Private Key</label>
+                            <textarea id="input-api-gdrive-private-key" rows="4" class="w-full bg-[#0d071a] border border-[#facc15]/40 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#0F9D58] transition-colors resize-y font-mono text-xs shadow-inner"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-[#fef08a] mb-2">Client X509 Cert URL</label>
+                            <input type="text" id="input-api-gdrive-cert-url" class="w-full bg-[#0d071a] border border-[#facc15]/40 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#0F9D58] transition-colors shadow-inner text-xs">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+    </style>
+
+    <script>
+        // ==========================================
+        // CONFIGURAÇÃO DO FIREBASE (Motor Mágico)
+        // ==========================================
+        
+        // As tuas chaves do Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyDuPhOBn2OAF-4YnuxMNyD8y7eilTzr-tA",
+            authDomain: "nossa-historia-e469e.firebaseapp.com",
+            projectId: "nossa-historia-e469e",
+            storageBucket: "nossa-historia-e469e.firebasestorage.app",
+            messagingSenderId: "550998902427",
+            appId: "1:550998902427:web:1afebee4399bae3e2f283e"
+        };
+        
+        // Inicializa o Firebase usando a versão "compat" que está no topo do seu HTML
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        // ==========================================
+        // DADOS PADRÃO E VARIÁVEIS GLOBAIS
+        // ==========================================
+        const defaultData = {
+            dataInicio: '2024-08-31',
+            fotoPerfil: 'image_e3668c.jpg', 
+            musicas: { principal: '', trilhas: [] },
+            carta: [
+                "Tal como a Rapunzel descobriu um mundo mágico fora da torre, eu descobri um mundo de novas cores quando te conheci. Amo-te em cada detalhe, em cada sorriso iluminado.",
+                "Tu eras o sonho que eu não sabia que tinha. E agora que vejo a luz, percebo que o meu lugar e a minha maior aventura é sempre contigo."
+            ],
+            fotos: [
+                { url: 'https://images.unsplash.com/photo-1532655182902-6c934c979339?q=80&w=600&auto=format&fit=crop', caption: 'Quando vejo a luz brilhar...' },
+                { url: 'https://media.giphy.com/media/XG12nUhhXOkBq/giphy.gif', caption: 'O nosso lugar especial' }
+            ],
+            apiKeys: {
+                spotifyId: '', spotifySecret: '',
+                gDriveProjectId: 'nosso-site-488318', 
+                gDriveClientEmail: 'nosso-site@nosso-site-488318.iam.gserviceaccount.com', 
+                gDrivePrivateKey: '', // <-- DEIXA ASSIM VAZIO!
+                gDriveClientId: '103753194713723002874', 
+                gDrivePrivateKeyId: '0a8eb652859e8ccf5f3f429973b7e0b6c7f8b192', 
+                gDriveCertUrl: 'https://www.googleapis.com/robot/v1/metadata/x509/nosso-site%40nosso-site-488318.iam.gserviceaccount.com'
+            }
+        };
+
+        let appData = {};
+        let muralData = [];
+        let diarioData = []; 
+        let editandoDiarioIndex = -1; 
+        
+        let pendingCarrosselImage = null;
+        let pendingMuralImage = null;
+        let pendingPerfilImage = null; 
+        
+        let confirmActionCallback = null;
+
+        // ==========================================
+        // INICIALIZAÇÃO FIREBASE (Leitura)
+        // ==========================================
+        async function initAdmin() {
+            try {
+                // 1. Carrega Configurações
+                const configDoc = await db.collection("projetoAmor").doc("configuracoes").get();
+                if (configDoc.exists) {
+                    appData = configDoc.data();
+                } else {
+                    appData = JSON.parse(JSON.stringify(defaultData));
+                }
+
+                // 2. Carrega Mural
+                const muralDoc = await db.collection("projetoAmor").doc("mural").get();
+                if (muralDoc.exists) {
+                    muralData = muralDoc.data().fotos || [];
+                } else {
+                    muralData = [
+                        { url: "https://images.unsplash.com/photo-1518552737604-0ce92284ceb5?q=80&w=300&auto=format&fit=crop", caption: "Luzes de Corona" },
+                        { url: "https://media.giphy.com/media/11s7Ke7jcNxCHS/giphy.gif", caption: "O nosso sonho" }
+                    ];
+                }
+
+                // 3. Carrega Diário
+                const diarioDoc = await db.collection("projetoAmor").doc("diario").get();
+                if (diarioDoc.exists) {
+                    diarioData = diarioDoc.data().memorias || [];
+                } else {
+                    diarioData = [
+                        { date: "O Nosso Começo", title: "O Melhor Dia de Sempre", text: "Tal como a Rapunzel, cada momento ao teu lado é a maior aventura." }
+                    ];
+                }
+
+                preencherCampos();
+                renderizarFotosCarrossel();
+                renderizarMural();
+                renderizarDiario(); 
+            } catch (error) {
+                console.error("Erro ao carregar a magia:", error);
+                mostrarAviso("Erro ao conectar com o banco de dados. Verifica se colocaste as tuas chaves do Firebase.");
+            }
+        }
+
+        function preencherCampos() {
+            document.getElementById('input-data').value = appData.dataInicio || '2024-08-31';
+            
+            if(appData.fotoPerfil) {
+                document.getElementById('img-preview-perfil').src = appData.fotoPerfil;
+            }
+            
+            if(appData.carta && appData.carta.length > 0) {
+                document.getElementById('input-carta-1').value = appData.carta[0] || '';
+                document.getElementById('input-carta-2').value = appData.carta[1] || '';
+            }
+
+            if(appData.apiKeys) {
+                // Lógica antiga do Spotify removida daqui!
+                document.getElementById('input-api-gdrive-project-id').value = appData.apiKeys.gDriveProjectId || '';
+                document.getElementById('input-api-gdrive-client-email').value = appData.apiKeys.gDriveClientEmail || '';
+                document.getElementById('input-api-gdrive-private-key').value = appData.apiKeys.gDrivePrivateKey || '';
+                
+                document.getElementById('input-api-gdrive-client-id').value = appData.apiKeys.gDriveClientId || '';
+                document.getElementById('input-api-gdrive-private-key-id').value = appData.apiKeys.gDrivePrivateKeyId || '';
+                document.getElementById('input-api-gdrive-cert-url').value = appData.apiKeys.gDriveCertUrl || '';
+            }
+            
+            if(appData.musicas) {
+                const mp = document.getElementById('input-musica-principal');
+                if(mp) mp.value = appData.musicas.principal || '';
+                
+                const containerTrilhas = document.getElementById('container-trilhas');
+                if(containerTrilhas) containerTrilhas.innerHTML = ''; 
+
+                // Resgata a lista dinâmica do banco de dados
+                let listaTrilhas = appData.musicas.trilhas || [];
+
+                // Cria os campos na tela automaticamente
+                if (listaTrilhas.length === 0) {
+                    adicionarCampoTrilha(); // Deixa 1 vazio se não houver nada
+                } else {
+                    listaTrilhas.forEach(link => adicionarCampoTrilha(link)); // Cria 1 para cada link salvo
+                }
+            }
+        }
+        // ==========================================
+        // MODAIS CUSTOMIZADOS
+        // ==========================================
+        function mostrarModalSync(mensagem) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('modal-sync');
+                const progressBar = document.getElementById('sync-progress-bar');
+                const progressText = document.getElementById('sync-progress-text');
+                
+                document.getElementById('modal-sync-text').innerText = mensagem;
+                
+                progressBar.style.width = '0%';
+                progressText.innerText = '0%';
+                modal.classList.remove('hidden');
+                
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += Math.random() * 15 + 5; 
+                    if (progress >= 100) {
+                        progress = 100;
+                        clearInterval(interval);
+                        progressBar.style.width = '100%';
+                        progressText.innerText = '100%';
+                        setTimeout(() => {
+                            modal.classList.add('hidden');
+                            resolve();
+                        }, 500); 
+                    } else {
+                        progressBar.style.width = `${progress}%`;
+                        progressText.innerText = `${Math.floor(progress)}%`;
+                    }
+                }, 250); 
+            });
+        }
+
+        function mostrarConfirmacao(mensagem, callback) {
+            document.getElementById('confirm-modal-text').innerText = mensagem;
+            const modal = document.getElementById('modal-confirm');
+            modal.classList.remove('hidden');
+            confirmActionCallback = callback;
+        }
+
+        function fecharConfirmacao() {
+            document.getElementById('modal-confirm').classList.add('hidden');
+            confirmActionCallback = null;
+        }
+
+        function executarConfirmacao() {
+            if (confirmActionCallback) {
+                confirmActionCallback();
+            }
+            fecharConfirmacao();
+        }
+
+        function mostrarAviso(mensagem) {
+            document.getElementById('aviso-modal-text').innerText = mensagem;
+            const modal = document.getElementById('modal-aviso');
+            modal.classList.remove('hidden');
+        }
+
+        function fecharAviso() {
+            document.getElementById('modal-aviso').classList.add('hidden');
+        }
+        
+        function adicionarCampoTrilha(valor = '') {
+            const container = document.getElementById('container-trilhas');
+            const div = document.createElement('div');
+            div.className = 'flex gap-2 items-center animate-fade-in';
+            div.innerHTML = `
+                <input type="text" value="${valor}" placeholder="Cola o link aqui..." class="w-full bg-[#0d071a] border border-white/20 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#1DB954] transition-colors shadow-inner input-trilha-dinamica">
+                <button type="button" onclick="this.parentElement.remove()" class="bg-red-500/20 text-red-400 p-3 rounded-xl hover:bg-red-500/40 transition-colors border border-red-500/30 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                </button>
+            `;
+            container.appendChild(div);
+        }
+        
+        // ==========================================
+        // LÓGICA DE FOTOS (PREVIEW E UPLOAD)
+        // ==========================================
+        function handleFileUpload(event, tipo) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const nameElementId = tipo === 'carrossel' ? 'file-name' : (tipo === 'mural' ? 'file-name-mural' : 'file-name-perfil');
+            document.getElementById(nameElementId).innerText = file.name;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const result = e.target.result;
+                
+                if (tipo === 'perfil') {
+                    pendingPerfilImage = result;
+                    document.getElementById('img-preview-perfil').src = result;
+                    return; 
+                }
+
+                if (tipo === 'carrossel') {
+                    pendingCarrosselImage = result;
+                } else if (tipo === 'mural') {
+                    pendingMuralImage = result;
+                }
+
+                const previewContainerId = tipo === 'carrossel' ? 'preview-container-carrossel' : 'preview-container-mural';
+                const previewContainer = document.getElementById(previewContainerId);
+                previewContainer.innerHTML = ''; 
+                
+                const btnRemover = `
+                    <button onclick="removerPreview('${tipo}')" class="absolute top-2 right-2 bg-red-500/80 hover:bg-red-600 text-white p-1.5 rounded-lg z-10 backdrop-blur-sm shadow-lg transition-colors cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                `;
+                
+                if (file.type.startsWith('video/')) {
+                    previewContainer.innerHTML = `${btnRemover}<video src="${result}" class="w-full h-full object-cover" autoplay muted loop></video>`;
+                } else {
+                    previewContainer.innerHTML = `${btnRemover}<img src="${result}" class="w-full h-full object-cover" alt="Preview">`;
+                }
+                
+                previewContainer.classList.remove('hidden');
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function removerPreview(tipo) {
+            const nameElementId = tipo === 'carrossel' ? 'file-name' : 'file-name-mural';
+            const previewContainerId = tipo === 'carrossel' ? 'preview-container-carrossel' : 'preview-container-mural';
+            const inputId = tipo === 'carrossel' ? 'file-upload' : 'file-upload-mural';
+
+            if (tipo === 'carrossel') {
+                pendingCarrosselImage = null;
+            } else if (tipo === 'mural') {
+                pendingMuralImage = null;
+            }
+
+            document.getElementById(inputId).value = '';
+            document.getElementById(nameElementId).innerText = 'Nenhum arquivo escolhido';
+            
+            const previewContainer = document.getElementById(previewContainerId);
+            previewContainer.classList.add('hidden');
+            previewContainer.innerHTML = '';
+        }
+        
+        // ==========================================
+        // CARROSSEL DE FOTOS
+        // ==========================================
+        function renderizarFotosCarrossel() {
+            const container = document.getElementById('lista-fotos');
+            document.getElementById('contador-fotos').innerText = `${appData.fotos ? appData.fotos.length : 0} fotos`;
+            container.innerHTML = '';
+
+            if(appData.fotos) {
+                appData.fotos.forEach((foto, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'bg-[#0d071a] border border-[#facc15]/20 rounded-xl overflow-hidden group relative shadow-md aspect-[4/5]';
+                    
+                    let mediaHtml = foto.url.startsWith('data:video') 
+                        ? `<video src="${foto.url}" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition duration-300" muted loop autoplay></video>`
+                        : `<img src="${foto.url}" alt="Foto" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition duration-300">`;
+
+                    div.innerHTML = `
+                        ${mediaHtml}
+                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-4 pt-12 pointer-events-none">
+                            <p class="text-sm text-[#fde047] truncate font-serif italic drop-shadow-md">"${foto.caption}"</p>
+                        </div>
+                        <button onclick="removerFotoCarrossel(${index})" class="absolute top-2 right-2 bg-red-500/80 hover:bg-red-600 text-white p-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm shadow-lg cursor-pointer z-10">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+        }
+
+        async function adicionarFotoCarrossel() {
+            const legenda = document.getElementById('nova-foto-legenda').value.trim() || 'Sem legenda';
+
+            if (!pendingCarrosselImage) {
+                mostrarAviso("Por favor, faça o upload de uma imagem ou vídeo do seu PC primeiro.");
+                return;
+            }
+
+            await mostrarModalSync("A guardar recordação mágica...");
+
+            if(!appData.fotos) appData.fotos = [];
+            appData.fotos.push({ url: pendingCarrosselImage, caption: legenda });
+            
+            pendingCarrosselImage = null;
+            document.getElementById('nova-foto-legenda').value = '';
+            document.getElementById('file-name').innerText = 'Nenhum arquivo escolhido';
+            document.getElementById('file-upload').value = '';
+            
+            const previewContainer = document.getElementById('preview-container-carrossel');
+            previewContainer.classList.add('hidden');
+            previewContainer.innerHTML = '';
+
+            renderizarFotosCarrossel();
+        }
+
+        function removerFotoCarrossel(index) {
+            mostrarConfirmacao("Tens a certeza que queres remover esta recordação do Carrossel?", () => {
+                appData.fotos.splice(index, 1);
+                renderizarFotosCarrossel();
+                setTimeout(() => {
+                    const alerta = document.getElementById('alert-success');
+                    alerta.innerHTML = `<svg class="w-5 h-5 text-[#facc15]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><span>Foto do Carrossel removida! Lembra-te de clicar em "Salvar Magia" para guardar a alteração.</span>`;
+                    alerta.classList.remove('hidden');
+                    setTimeout(() => alerta.classList.add('hidden'), 5000);
+                }, 500);
+            });
+        }
+
+        // ==========================================
+        // MURAL MÁGICO
+        // ==========================================
+        function renderizarMural() {
+            const container = document.getElementById('lista-mural');
+            document.getElementById('contador-mural').innerText = `${muralData.length} fotos`;
+            container.innerHTML = '';
+
+            muralData.forEach((foto, index) => {
+                const div = document.createElement('div');
+                div.className = 'relative group rounded-xl overflow-hidden border border-[#facc15]/30 aspect-square bg-black shadow-lg';
+                
+                let legendHtml = '';
+                if(foto.caption) {
+                    legendHtml = `
+                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-2 pt-6 text-center pointer-events-none">
+                            <span class="text-[#fde047] text-xs font-serif italic drop-shadow-md">${foto.caption}</span>
+                        </div>
+                    `;
+                }
+
+                let mediaHtml = foto.url.startsWith('data:video') 
+                    ? `<video src="${foto.url}" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" muted loop autoplay></video>`
+                    : `<img src="${foto.url}" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" alt="Mural">`;
+
+                div.innerHTML = `
+                    ${mediaHtml}
+                    ${legendHtml}
+                    <button onclick="removerFotoMural(${index})" class="absolute top-2 right-2 bg-red-500/80 hover:bg-red-600 text-white p-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm shadow-lg cursor-pointer z-10">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        async function adicionarFotoMural() {
+            const caption = document.getElementById('nova-foto-mural-legenda').value.trim();
+
+            if (!pendingMuralImage) {
+                mostrarAviso("Por favor, escolhe uma imagem ou vídeo do teu PC primeiro antes de espalhar a luz.");
+                return;
+            }
+
+            await mostrarModalSync("A guardar foto no Mural da nuvem...");
+
+            muralData.unshift({ url: pendingMuralImage, caption });
+            
+            try {
+                // Guarda no FIREBASE!
+                await db.collection("projetoAmor").doc("mural").set({ fotos: muralData });
+            } catch(e) { console.error("Erro a guardar mural no Firebase", e); }
+            
+            pendingMuralImage = null;
+            document.getElementById('nova-foto-mural-legenda').value = '';
+            document.getElementById('file-name-mural').innerText = 'Nenhum arquivo escolhido';
+            document.getElementById('file-upload-mural').value = '';
+            
+            const previewContainer = document.getElementById('preview-container-mural');
+            previewContainer.classList.add('hidden');
+            previewContainer.innerHTML = '';
+
+            renderizarMural();
+            
+            const alerta = document.getElementById('alert-success');
+            if(alerta) {
+                alerta.innerHTML = `<svg class="w-5 h-5 text-[#facc15]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span>Foto adicionada ao Mural e salva na página principal!</span>`;
+                alerta.classList.remove('hidden');
+                setTimeout(() => alerta.classList.add('hidden'), 5000);
+            }
+        }
+
+        async function removerFotoMural(index) {
+            mostrarConfirmacao("Tens a certeza que queres remover esta foto do Mural Mágico?", async () => {
+                muralData.splice(index, 1);
+                
+                try {
+                    // Remove do FIREBASE!
+                    await db.collection("projetoAmor").doc("mural").set({ fotos: muralData });
+                } catch(e) { console.error("Erro a remover mural no Firebase", e); }
+                
+                renderizarMural();
+                
+                const alerta = document.getElementById('alert-success');
+                if(alerta) {
+                    alerta.innerHTML = `<svg class="w-5 h-5 text-[#facc15]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><span>Foto do Mural removida definitivamente!</span>`;
+                    alerta.classList.remove('hidden');
+                    setTimeout(() => alerta.classList.add('hidden'), 5000);
+                }
+            });
+        }
+
+
+        // ==========================================
+        // DIÁRIO DO AMOR
+        // ==========================================
+        function renderizarDiario() {
+            const container = document.getElementById('lista-diario');
+            document.getElementById('contador-diario').innerText = `${diarioData.length} capítulos`;
+            container.innerHTML = '';
+
+            diarioData.forEach((entry, index) => {
+                const div = document.createElement('div');
+                div.className = 'bg-[#0d071a] border border-[#facc15]/20 rounded-xl p-5 relative group shadow-md transition-all hover:border-[#facc15]/50';
+                
+                div.innerHTML = `
+                    <div class="pr-20">
+                        <span class="text-[#facc15]/80 text-xs font-mono tracking-wider">${entry.date}</span>
+                        <h4 class="text-[#fef08a] font-serif text-xl mt-1 mb-2">${entry.title}</h4>
+                        <p class="text-white/80 font-light text-sm italic leading-relaxed whitespace-pre-line">"${entry.text}"</p>
+                    </div>
+                    <div class="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                        <button onclick="editarDiario(${index})" class="bg-[#facc15]/20 hover:bg-[#facc15]/40 text-[#fde047] p-2 rounded-lg backdrop-blur-sm shadow-lg cursor-pointer transition-colors" title="Editar Capítulo">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                        </button>
+                        <button onclick="removerDiario(${index})" class="bg-red-500/80 hover:bg-red-600 text-white p-2 rounded-lg backdrop-blur-sm shadow-lg cursor-pointer transition-colors" title="Excluir Capítulo">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        async function adicionarDiario() {
+            const titulo = document.getElementById('novo-diario-titulo').value.trim();
+            const dataStr = document.getElementById('novo-diario-data').value.trim();
+            const texto = document.getElementById('novo-diario-texto').value.trim();
+
+           if (!titulo || !texto) {
+                mostrarAviso("Por favor, escreva o título e o texto antes de guardar o capítulo!");
+                return;
+            }
+
+            const dataFinal = dataStr || formatarDataAtualAdmin();
+
+            if (editandoDiarioIndex > -1) {
+                diarioData[editandoDiarioIndex] = { date: dataFinal, title: titulo, text: texto };
+                cancelarEdicaoDiario();
+            } else {
+                diarioData.unshift({ date: dataFinal, title: titulo, text: texto });
+                document.getElementById('novo-diario-titulo').value = '';
+                document.getElementById('novo-diario-data').value = '';
+                document.getElementById('novo-diario-texto').value = '';
+            }
+            
+            try {
+                // Guarda no FIREBASE!
+                await db.collection("projetoAmor").doc("diario").set({ memorias: diarioData });
+            } catch(e) { console.error("Erro ao guardar diário no Firebase", e); }
+            
+            renderizarDiario();
+            
+            const alerta = document.getElementById('alert-success');
+            if(alerta) {
+                alerta.innerHTML = `<svg class="w-5 h-5 text-[#facc15]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg><span>Capítulo guardado e atualizado na página principal!</span>`;
+                alerta.classList.remove('hidden');
+                setTimeout(() => alerta.classList.add('hidden'), 5000);
+            }
+        }
+
+        function editarDiario(index) {
+            editandoDiarioIndex = index;
+            const entry = diarioData[index];
+            document.getElementById('novo-diario-titulo').value = entry.title;
+            document.getElementById('novo-diario-data').value = entry.date;
+            document.getElementById('novo-diario-texto').value = entry.text;
+            
+            const btnSalvar = document.getElementById('btn-salvar-diario');
+            if(btnSalvar) btnSalvar.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Guardar Alterações`;
+            
+            const btnCancelar = document.getElementById('btn-cancelar-edicao');
+            if(btnCancelar) btnCancelar.classList.remove('hidden');
+            
+            document.getElementById('tab-diario').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function cancelarEdicaoDiario() {
+            editandoDiarioIndex = -1;
+            document.getElementById('novo-diario-titulo').value = '';
+            document.getElementById('novo-diario-data').value = '';
+            document.getElementById('novo-diario-texto').value = '';
+            
+            const btnSalvar = document.getElementById('btn-salvar-diario');
+            if(btnSalvar) btnSalvar.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg> Guardar Capítulo`;
+            
+            const btnCancelar = document.getElementById('btn-cancelar-edicao');
+            if(btnCancelar) btnCancelar.classList.add('hidden');
+        }
+
+        async function removerDiario(index) {
+            mostrarConfirmacao("Tens a certeza que queres apagar este capítulo do Diário?", async () => {
+                diarioData.splice(index, 1);
+                
+                try {
+                    // Remove do FIREBASE!
+                    await db.collection("projetoAmor").doc("diario").set({ memorias: diarioData });
+                } catch(e) { console.error("Erro a remover diário no Firebase", e); }
+                
+                renderizarDiario();
+                
+                const alerta = document.getElementById('alert-success');
+                if(alerta) {
+                    alerta.innerHTML = `<svg class="w-5 h-5 text-[#facc15]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><span>Capítulo removido definitivamente!</span>`;
+                    alerta.classList.remove('hidden');
+                    setTimeout(() => alerta.classList.add('hidden'), 5000);
+                }
+            });
+        }
+
+        function formatarDataAtualAdmin() {
+            const data = new Date();
+            const dia = String(data.getDate()).padStart(2, '0');
+            const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+            const mes = meses[data.getMonth()];
+            const ano = data.getFullYear();
+            return `${dia} de ${mes}, ${ano}`;
+        }
+        
+        
+        // ==========================================
+        // SALVAR DADOS (FIREBASE MESTRE)
+        // ==========================================
+        async function saveAllChanges() {
+            if (pendingPerfilImage) {
+                appData.fotoPerfil = pendingPerfilImage;
+                pendingPerfilImage = null; 
+                const labelNome = document.getElementById('file-name-perfil');
+                if(labelNome) labelNome.innerText = 'Nenhuma foto nova escolhida';
+            }
+
+           // Procura todos os campos de trilhas criados dinamicamente
+            const inputsTrilhas = document.querySelectorAll('.input-trilha-dinamica');
+            const arrayTrilhas = Array.from(inputsTrilhas).map(input => input.value.trim()).filter(val => val !== '');
+
+            appData.musicas = {
+                principal: document.getElementById('input-musica-principal').value.trim(),
+                trilhas: arrayTrilhas
+            };
+            
+            // Podes remover a gravação das chaves spotifyId e spotifySecret do appData.apiKeys
+            
+            appData.dataInicio = document.getElementById('input-data').value;
+            
+            appData.carta = [
+                document.getElementById('input-carta-1').value,
+                document.getElementById('input-carta-2').value
+            ];
+
+            appData.apiKeys = {
+                // Lógica antiga do Spotify removida daqui!
+                gDriveProjectId: document.getElementById('input-api-gdrive-project-id').value,
+                gDriveClientEmail: document.getElementById('input-api-gdrive-client-email').value,
+                gDrivePrivateKey: document.getElementById('input-api-gdrive-private-key').value
+            };
+
+            const clientIdEl = document.getElementById('input-api-gdrive-client-id');
+            if (clientIdEl) appData.apiKeys.gDriveClientId = clientIdEl.value;
+            
+            const pkIdEl = document.getElementById('input-api-gdrive-private-key-id');
+            if (pkIdEl) appData.apiKeys.gDrivePrivateKeyId = pkIdEl.value;
+
+            const certUrlEl = document.getElementById('input-api-gdrive-cert-url');
+            if (certUrlEl) appData.apiKeys.gDriveCertUrl = certUrlEl.value;
+
+            try {
+                // GUARDA TUDO NO FIREBASE DE UMA SÓ VEZ
+                await db.collection("projetoAmor").doc("configuracoes").set(appData);
+                await db.collection("projetoAmor").doc("mural").set({ fotos: muralData });
+                await db.collection("projetoAmor").doc("diario").set({ memorias: diarioData });
+                
+                mostrarAlerta();
+            } catch (e) {
+                console.error("Erro:", e);
+                mostrarAviso("Erro ao salvar a magia no banco de dados.");
+            }
+        }
+
+        function mostrarAlerta() {
+            const alerta = document.getElementById('alert-success');
+            alerta.innerHTML = `
+                <svg class="w-5 h-5 text-[#facc15]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                <span>A magia foi guardada com sucesso! As mudanças já refletirão na página principal.</span>
+            `;
+            alerta.classList.remove('hidden');
+            setTimeout(() => {
+                alerta.classList.add('hidden');
+            }, 4000);
+        }
+
+        // ==========================================
+        // CONTROLES DE UI
+        // ==========================================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('block'));
+            
+            const target = document.getElementById(`tab-${tabId}`);
+            target.classList.remove('hidden');
+            target.classList.add('block');
+
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('tab-inactive', 'border-transparent');
+            });
+            
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            activeBtn.classList.remove('tab-inactive', 'border-transparent');
+            activeBtn.classList.add('tab-active');
+
+            if(window.innerWidth < 640) {
+                toggleSidebar();
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('-translate-x-full');
+        }
+
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        window.onload = initAdmin;
+
+    </script>
+</body>
+</html>
